@@ -26,15 +26,31 @@ function extractCmdName(token: string): string {
 }
 
 /**
+ * Expressions repérant un chemin à l'intérieur d'une commande.
+ *
+ * 1. Chemin complet : `/etc/x`, `~/x`, `../x`, `./x` ou `dossier/x`.
+ *    Le « lookbehind » `(?<![…])` impose que le chemin ne soit pas précédé
+ *    d'un caractère de chemin : on capture donc `examples/a/b` en entier,
+ *    et pas seulement le morceau `/a/b` (qui ressemblerait à un chemin racine).
+ *    Le préfixe ne commence jamais par `-` : `--file=/etc` donne bien `/etc`.
+ * 2. Chemin collé à une option courte : `-I/usr/include` donne `/usr/include`.
+ */
+const PATH_REGEXES = [
+	/(?<![A-Za-z0-9._~\/-])(?:~|[A-Za-z0-9._][A-Za-z0-9._-]*)?\/[A-Za-z0-9._\/~-]*/g,
+	/(?<=(?:^|[\s"'])-[A-Za-z])\/[A-Za-z0-9._\/~-]*/g,
+];
+
+/**
  * Rassemble les chemins candidats d'une commande : les jetons bruts et, en
- * plus, toute sous-chaîne ressemblant à un chemin absolu, `../…` ou `~/…`
- * (utile pour des cas comme `--file=/etc/passwd`).
+ * plus, toute sous-chaîne ressemblant à un chemin (utile pour des cas comme
+ * `--file=/etc/passwd`). Les chemins relatifs sont gardés en entier : c'est
+ * `callsSuspiciousPath` qui les résout depuis le dossier courant.
  */
 function candidatePaths(command: string, tokens: string[]): string[] {
 	const paths = new Set<string>(tokens);
-	const re = /(?:\/|\.\.\/|~\/)[A-Za-z0-9._\/~-]+/g;
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(command)) !== null) paths.add(m[0]);
+	for (const re of PATH_REGEXES) {
+		for (const m of command.matchAll(re)) paths.add(m[0]);
+	}
 	return [...paths];
 }
 
@@ -69,13 +85,18 @@ export function analyzeBashCommand(command: string): string | undefined {
         return `appel d'un package manager (${packageManager})`;
 
 	const paths = candidatePaths(command, tokens);
-	if (paths.some(isSensitiveFile)) return "accès à un fichier sensible";
 
-	if (paths.some(callsSuspiciousPath)) {
+    const sensitivePaths = paths.filter(isSensitiveFile);
+	if (sensitivePaths.length > 0)
+        return `accès à un fichier sensible: ${sensitivePaths}`;
+
+    const suspiciousPaths = paths.filter(callsSuspiciousPath);
+	if (suspiciousPaths.length > 0) {
 	    const hasReadCmd = bases.some((b) => READ_COMMANDS.has(b));
-		return hasReadCmd
+        const reason = hasReadCmd
 			? "lecture d'un chemin hors du dossier de la session"
 			: "accès à un chemin hors du dossier de la session";
+        return `${reason}: ${suspiciousPaths}`;
 	}
 
 	return undefined;
