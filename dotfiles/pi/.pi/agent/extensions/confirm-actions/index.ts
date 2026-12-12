@@ -53,6 +53,7 @@ import {
 import { analyzeBashCommand } from "./checks/bash.ts";
 import { isSensitiveFile } from "./checks/files.ts";
 import { callsSuspiciousPath } from "./checks/paths.ts";
+import { notify } from "../notify.ts";
 
 
 interface DenyReason {
@@ -116,6 +117,11 @@ async function resetAllowAll(_event: AgentSettledEvent, _ctx: ExtensionContext):
 	allowAllState = false;
 }
 
+async function requestApproval(title: string, detail: string, ctx: ExtensionContext): Promise<string> {
+    notify("Pi", `Approval required: ${title}`)
+	return await ctx.ui.select(`⚠️ ${title}\n\n${detail}`, [ALLOW, ALLOW_ALL, DENY]);
+}
+
 async function handleToolCall(
 	event: ToolCallEvent,
 	ctx: ExtensionContext,
@@ -133,10 +139,7 @@ async function handleToolCall(
         };
 	}
 
-	const choice = await ctx.ui.select(
-        `⚠️ ${deny.title}\n\n${deny.detail}`,
-        [ALLOW, ALLOW_ALL, DENY]
-    );
+    const choice = await requestApproval(deny.title, deny.detail, ctx);
 
 	if (choice === ALLOW_ALL) {
 		allowAllState = true;
