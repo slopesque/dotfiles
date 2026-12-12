@@ -78,9 +78,23 @@ vim.keymap.set(
 
 vim.keymap.set(
     "n",
+    "<leader>p",
+    "<cmd>vs<CR><cmd>terminal pi<CR><cmd>startinsert<CR>",
+    { desc = "Start a coding agent" }
+)
+
+vim.keymap.set(
+    "n",
     "<leader>t<Tab>",
     "<cmd>tabnew<CR><cmd>terminal<CR><cmd>startinsert<CR>",
     { desc = "Open a new terminal window (in a new tab)" }
+)
+
+vim.keymap.set(
+    "n",
+    "<leader>p<Tab>",
+    "<cmd>tabnew<CR><cmd>terminal pi<CR><cmd>startinsert<CR>",
+    { desc = "Start a coding agent (in a new tab)" }
 )
 
 --
