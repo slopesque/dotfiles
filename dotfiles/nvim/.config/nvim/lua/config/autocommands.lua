@@ -18,7 +18,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     end,
 })
 
-vim.api.nvim_create_autocmd('TextYankPost', {
+vim.api.nvim_create_autocmd("TextYankPost", {
     desc = "Dump text upon yank",
     group = yank_group,
     callback = function()
@@ -39,7 +39,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     end,
 })
 
-vim.api.nvim_create_autocmd('BufWritePre', {
+vim.api.nvim_create_autocmd("BufWritePre", {
     desc = "Apply auto-formatting on file saving",
     group = on_save_group,
     callback = function(opts)

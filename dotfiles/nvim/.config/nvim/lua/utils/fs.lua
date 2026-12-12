@@ -17,14 +17,11 @@ fs.config_path = vim.fn.stdpath("config") .. "/lua"
 -- @return string[] A list containing the path of each file satisfying the
 --                  pattern
 function fs.ls_dir(path, pattern)
-    return vim.fs.find(
-        pattern,
-        {
-            path = path,
-            type = "file",
-            limit = math.huge
-        }
-    )
+    return vim.fs.find(pattern, {
+        path = path,
+        type = "file",
+        limit = math.huge,
+    })
 end
 
 -- Convert the configuration file path name to a module.

@@ -61,7 +61,7 @@ end
 -- @param array T[] A list of elements
 -- @param callback fun(item: T): boolean A predicate that can be applied to all
 --                                       the elements of the list
--- @param T[] A new list containing a copy of only the elements that 
+-- @param T[] A new list containing a copy of only the elements that
 function tables.filter(array, callback)
     local results = {}
 
@@ -83,7 +83,6 @@ function tables.foreach(array, callback)
         callback(array[i])
     end
 end
-
 
 -- Apply a callback to all the elements of an array and return the results.
 -- @generic TIn, TOut
@@ -133,6 +132,5 @@ function tables.pipeline(array, callbacks)
 
     return state
 end
-
 
 return tables

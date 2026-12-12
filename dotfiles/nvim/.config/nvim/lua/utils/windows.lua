@@ -48,18 +48,14 @@ function windows.open_popup(buf, opts)
     local columns = opts.columns or (math.floor((vim.o.columns - width) / 2))
     local rows = opts.rows or (math.floor((vim.o.lines - height) / 2) - 1)
 
-    local win = vim.api.nvim_open_win(
-        buf,
-        true,
-        {
-            relative = position,
-            width = width,
-            height = height,
-            col = columns,
-            row = rows,
-            style = "minimal",
-        }
-    )
+    local win = vim.api.nvim_open_win(buf, true, {
+        relative = position,
+        width = width,
+        height = height,
+        col = columns,
+        row = rows,
+        style = "minimal",
+    })
 
     local function close_win()
         if not vim.api.nvim_win_is_valid(win) then
@@ -69,24 +65,17 @@ function windows.open_popup(buf, opts)
         vim.api.nvim_win_close(win, true)
     end
 
-    vim.keymap.set(
-        "n",
-        "<Esc><Esc>",
-        close_win,
-        {
-            desc = "Close popup",
-            buffer = buf,
-        }
-    )
+    vim.keymap.set("n", "<Esc><Esc>", close_win, {
+        desc = "Close popup",
+        buffer = buf,
+    })
 
-    vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave" },
-        {
-            buffer = buf,
-            callback = function()
-                vim.schedule(close_win)
-            end,
-        }
-    )
+    vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave" }, {
+        buffer = buf,
+        callback = function()
+            vim.schedule(close_win)
+        end,
+    })
 
     return { buf = buf, win = win }
 end

@@ -17,7 +17,6 @@ function strings.oneline_str(text)
     return processed_text
 end
 
-
 -- Shorten the string so that it may fit on a given size.
 --
 -- If the string is too large, it is reduced to `max_length` - 3 and ... is
@@ -35,7 +34,6 @@ function strings.shorten_str(text, max_length)
 
     return processed_text
 end
-
 
 -- Pretty-print the string so that it may fit on one reduced line.
 --

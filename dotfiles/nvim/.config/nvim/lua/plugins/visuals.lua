@@ -1,5 +1,5 @@
 local web_devicons = {
-    "https://github.com/nvim-tree/nvim-web-devicons"
+    "https://github.com/nvim-tree/nvim-web-devicons",
 }
 
 return {
@@ -14,11 +14,11 @@ return {
                 comments = { italic = false },
                 sidebars = "transparent",
                 floats = "transparent",
-            }
+            },
         },
         post_config = function()
             vim.cmd.colorscheme("tokyonight-night")
-        end
+        end,
     },
 
     -- Status Line
@@ -36,20 +36,20 @@ return {
                 refresh = {
                     statusline = 100,
                     tabline = 100,
-                    winbar = 100
-                }
-            }
-        }
+                    winbar = 100,
+                },
+            },
+        },
     },
 
     -- Notifications
     {
-        src = "https://github.com/nvim-mini/mini.notify"
+        src = "https://github.com/nvim-mini/mini.notify",
     },
 
     -- Utilities
     {
         src = "https://github.com/lukas-reineke/indent-blankline.nvim",
-        entrypoint = "ibl"
-    }
+        entrypoint = "ibl",
+    },
 }

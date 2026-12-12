@@ -4,14 +4,12 @@ local git = {}
 
 local function check_success(out)
     if out.code ~= 0 then
-        vim.schedule(
-            function()
-                vim.notify(
-                    "git command failed: " .. out.stderr,
-                    vim.log.levels.ERROR
-                )
-            end
-        )
+        vim.schedule(function()
+            vim.notify(
+                "git command failed: " .. out.stderr,
+                vim.log.levels.ERROR
+            )
+        end)
         return false
     end
 
@@ -47,11 +45,9 @@ function git.add(paths)
             return
         end
 
-        vim.schedule(
-            function()
-                vim.notify(#paths .. " path(s) added", vim.log.levels.INFO)
-            end
-        )
+        vim.schedule(function()
+            vim.notify(#paths .. " path(s) added", vim.log.levels.INFO)
+        end)
     end
 
     vim.system(command, { text = true }, process_output)
@@ -71,14 +67,12 @@ function git.commit(message, amend)
             function(subout)
                 assert(subout.code == 0)
                 local commit_hash = subout.stdout
-                vim.schedule(
-                    function()
-                        vim.notify(
-                            "Commit created with hash: " .. commit_hash,
-                            vim.log.levels.INFO
-                        )
-                    end
-                )
+                vim.schedule(function()
+                    vim.notify(
+                        "Commit created with hash: " .. commit_hash,
+                        vim.log.levels.INFO
+                    )
+                end)
             end
         )
     end
@@ -98,32 +92,28 @@ function git.log(paths)
 
     local function process_output(out)
         if out.code ~= 0 then
-            vim.schedule(
-                function()
-                    vim.notify(
-                        "Displaying tree failed: " .. out.stderr,
-                        vim.log.levels.ERROR
-                    )
-                end
-            )
+            vim.schedule(function()
+                vim.notify(
+                    "Displaying tree failed: " .. out.stderr,
+                    vim.log.levels.ERROR
+                )
+            end)
             return
         end
 
-        vim.schedule(
-            function()
-                local output_lines = vim.split(out.stdout, "\n")
-                local buffer = vim.api.nvim_create_buf(false, true)
-                vim.api.nvim_buf_set_lines(buffer, 0, -1, true, output_lines)
+        vim.schedule(function()
+            local output_lines = vim.split(out.stdout, "\n")
+            local buffer = vim.api.nvim_create_buf(false, true)
+            vim.api.nvim_buf_set_lines(buffer, 0, -1, true, output_lines)
 
-                vim.api.nvim_buf_set_option(buffer, "bufhidden", "wipe")
-                vim.api.nvim_buf_set_option(buffer, "filetype", "git")
-                vim.api.nvim_buf_set_option(buffer, "modifiable", false)
+            vim.api.nvim_buf_set_option(buffer, "bufhidden", "wipe")
+            vim.api.nvim_buf_set_option(buffer, "filetype", "git")
+            vim.api.nvim_buf_set_option(buffer, "modifiable", false)
 
-                vim.cmd("vsplit")
-                local new_window = vim.api.nvim_get_current_win()
-                vim.api.nvim_win_set_buf(new_window, buffer)
-            end
-        )
+            vim.cmd("vsplit")
+            local new_window = vim.api.nvim_get_current_win()
+            vim.api.nvim_win_set_buf(new_window, buffer)
+        end)
     end
 
     vim.system(command, { text = true }, process_output)
@@ -137,28 +127,23 @@ function git.restore(paths)
             return
         end
 
-        vim.schedule(
-            function()
-                local buffers = vim.api.nvim_list_bufs()
+        vim.schedule(function()
+            local buffers = vim.api.nvim_list_bufs()
 
-                for _, buffer in ipairs(buffers) do
-                    local name = vim.api.nvim_buf_get_name(buffer)
+            for _, buffer in ipairs(buffers) do
+                local name = vim.api.nvim_buf_get_name(buffer)
 
-                    if name and name ~= "" then
-                        local path = vim.fs.abspath(name)
+                if name and name ~= "" then
+                    local path = vim.fs.abspath(name)
 
-                        if vim.tbl_contains(paths, path) then
-                            vim.api.nvim_buf_call(
-                                buffer,
-                                function()
-                                    vim.cmd("edit!")
-                                end
-                            )
-                        end
+                    if vim.tbl_contains(paths, path) then
+                        vim.api.nvim_buf_call(buffer, function()
+                            vim.cmd("edit!")
+                        end)
                     end
                 end
             end
-        )
+        end)
     end
 
     vim.system(command, { text = true }, process_output)
@@ -172,11 +157,9 @@ function git.unstage(paths)
             return
         end
 
-        vim.schedule(
-            function()
-                vim.notify(#paths .. " path(s) unstaged", vim.log.levels.INFO)
-            end
-        )
+        vim.schedule(function()
+            vim.notify(#paths .. " path(s) unstaged", vim.log.levels.INFO)
+        end)
     end
 
     vim.system(command, { text = true }, process_output)

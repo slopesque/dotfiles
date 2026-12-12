@@ -27,7 +27,6 @@ local function to_vim_pack(plugin)
     return { name = plugin.name, src = plugin.src }
 end
 
-
 -- `require` over all the files from a provided list of paths.
 -- @param paths string[] A list of valid Lua files
 -- @return any[] The content of each module as queried by `require`
@@ -40,12 +39,9 @@ end
 -- @param path string The path of the folder to iterate into
 -- @return string[] The list of all Lua files in path that isn't named init.lua
 local function extract_plugin_files(path)
-    return fs_utils.ls_dir(
-        path,
-        function(name, path)
-            return string.match(name, ".*%.lua$") and name ~= "init.lua"
-        end
-    )
+    return fs_utils.ls_dir(path, function(name, path)
+        return string.match(name, ".*%.lua$") and name ~= "init.lua"
+    end)
 end
 
 -- Desugar a plugin and give it the expected format for all plugins.
@@ -60,7 +56,7 @@ local function desugar_plugin(plugin)
         assert(
             #plugin > 0,
             "could not find any reference to use as src for element: "
-            .. vim.inspect(plugin)
+                .. vim.inspect(plugin)
         )
 
         plugin.src = table.remove(plugin, 1)
@@ -73,12 +69,12 @@ local function desugar_plugin(plugin)
     plugin.options = plugin.options or {}
     plugin.priority = plugin.priority or 0
 
-    plugin.config = plugin.config or function(self)
-        require(self.entrypoint).setup(self.options)
-    end
+    plugin.config = plugin.config
+        or function(self)
+            require(self.entrypoint).setup(self.options)
+        end
 
-    plugin.post_config = plugin.post_config or function(self)
-    end
+    plugin.post_config = plugin.post_config or function(self) end
 
     return plugin
 end
@@ -110,17 +106,15 @@ end
 -- @return number[] The list of all unique priorities in plugins, sorted
 --                  from highest to lowest
 local function get_priority_levels(plugins)
-    local priorities = tables.map(
-        plugins,
-        function(plugin) return plugin.priority end
-    )
+    local priorities = tables.map(plugins, function(plugin)
+        return plugin.priority
+    end)
 
     priorities = tables.distinct(priorities)
 
-    table.sort(
-        priorities,
-        function(a, b) return a > b end
-    )
+    table.sort(priorities, function(a, b)
+        return a > b
+    end)
 
     return priorities
 end
@@ -152,10 +146,8 @@ function workflow.desugar(plugins)
     local function desugar(plugin)
         local full_plugin = desugar_plugin(plugin)
 
-        full_plugin.dependencies = tables.map(
-            full_plugin.dependencies,
-            desugar_plugin
-        )
+        full_plugin.dependencies =
+            tables.map(full_plugin.dependencies, desugar_plugin)
 
         return full_plugin
     end
@@ -197,18 +189,14 @@ function workflow.deploy(plugins)
     vim.pack.add(plugins_views)
 
     for i = 1, #priorities do
-        local batch = tables.filter(
-            plugins,
-            function(plugin) return plugin.priority == priorities[i] end
-        )
+        local batch = tables.filter(plugins, function(plugin)
+            return plugin.priority == priorities[i]
+        end)
 
-        tables.foreach(
-            batch,
-            function(plugin)
-                plugin:config()
-                plugin:post_config()
-            end
-        )
+        tables.foreach(batch, function(plugin)
+            plugin:config()
+            plugin:post_config()
+        end)
     end
 
     return plugins

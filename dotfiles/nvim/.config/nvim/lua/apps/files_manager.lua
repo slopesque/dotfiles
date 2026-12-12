@@ -18,14 +18,11 @@ function files_manager.run(opts)
     local yazi = "yazi"
     local cmd = { yazi, "--chooser-file=/dev/stdout", path }
 
-    exec.display_interactive_window(
-        cmd,
-        {
-            callback = fs.open,
-            cwd = path,
-            read_stdout = true,
-        }
-    )
+    exec.display_interactive_window(cmd, {
+        callback = fs.open,
+        cwd = path,
+        read_stdout = true,
+    })
 end
 
 return files_manager

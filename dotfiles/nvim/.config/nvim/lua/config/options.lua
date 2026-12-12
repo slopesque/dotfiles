@@ -1,10 +1,8 @@
 -- Clipboard
 -- NOTE: delayed to `UiEnter` as it increases startup time
-vim.schedule(
-    function()
-        vim.o.clipboard = "unnamedplus"
-    end
-)
+vim.schedule(function()
+    vim.o.clipboard = "unnamedplus"
+end)
 
 -- History
 vim.opt.undofile = true

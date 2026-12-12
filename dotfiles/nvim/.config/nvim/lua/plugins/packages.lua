@@ -12,8 +12,8 @@ return {
                 "markdown_inline",
                 "query",
                 "vim",
-                "vimdoc"
-            }
+                "vimdoc",
+            },
         },
         post_config = function()
             vim.keymap.set(
@@ -22,6 +22,6 @@ return {
                 "<cmd>TSManager<CR>",
                 { desc = "Display Tree-Sitter Manager" }
             )
-        end
-    }
+        end,
+    },
 }

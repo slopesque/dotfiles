@@ -43,12 +43,7 @@ vim.keymap.set(
     { desc = "Switch to next tab" }
 )
 
-vim.keymap.set(
-    "n",
-    "<S-Tab>",
-    "<cmd>tabnew<CR>",
-    { desc = "Create a new tab" }
-)
+vim.keymap.set("n", "<S-Tab>", "<cmd>tabnew<CR>", { desc = "Create a new tab" })
 
 vim.keymap.set(
     "n",
@@ -101,23 +96,13 @@ vim.keymap.set(
 -- Format
 --
 
-vim.keymap.set(
-    "n",
-    "<leader>lf",
-    "<cmd>Format<CR>",
-    {
-        desc = "Format buffer"
-    }
-)
+vim.keymap.set("n", "<leader>lf", "<cmd>Format<CR>", {
+    desc = "Format buffer",
+})
 
-vim.keymap.set(
-    "n",
-    "<leader>lF",
-    "<cmd>ToggleAutoFormat<CR>",
-    {
-        desc = "Toggle autoformat"
-    }
-)
+vim.keymap.set("n", "<leader>lF", "<cmd>ToggleAutoFormat<CR>", {
+    desc = "Toggle autoformat",
+})
 --
 -- Git
 --
@@ -150,17 +135,12 @@ vim.keymap.set(
     { desc = "Display Git history" }
 )
 
-vim.keymap.set(
-    "n",
-    "<leader>gr",
-    function()
-        vim.notify(
-            "Did you mean to request a file reset ? Use <leader>gR !",
-            vim.log.levels.WARN
-        )
-    end,
-    { desc = "Nothing (raise a warning for reset)" }
-)
+vim.keymap.set("n", "<leader>gr", function()
+    vim.notify(
+        "Did you mean to request a file reset ? Use <leader>gR !",
+        vim.log.levels.WARN
+    )
+end, { desc = "Nothing (raise a warning for reset)" })
 
 vim.keymap.set(
     "n",
@@ -185,49 +165,24 @@ local function toggle_spell(enable, language)
     vim.opt_local.spelllang = language or ""
 end
 
-vim.keymap.set(
-    "n",
-    "<leader>see",
-    function()
-        toggle_spell(true, "en_us")
-    end,
-    { desc = "Enable spelling checker for English" }
-)
+vim.keymap.set("n", "<leader>see", function()
+    toggle_spell(true, "en_us")
+end, { desc = "Enable spelling checker for English" })
 
-vim.keymap.set(
-    "n",
-    "<leader>sef",
-    function()
-        toggle_spell(true, "fr_fr,en_us")
-    end,
-    { desc = "Enable spelling checker for French" }
-)
+vim.keymap.set("n", "<leader>sef", function()
+    toggle_spell(true, "fr_fr,en_us")
+end, { desc = "Enable spelling checker for French" })
 
-vim.keymap.set(
-    "n",
-    "<leader>se/",
-    function()
-        local language = vim.ui.input()
-        toggle_spell(true, language)
-    end,
-    { desc = "Enable spelling checker for a custom language" }
-)
+vim.keymap.set("n", "<leader>se/", function()
+    local language = vim.ui.input()
+    toggle_spell(true, language)
+end, { desc = "Enable spelling checker for a custom language" })
 
-vim.keymap.set(
-    "n",
-    "<leader>sd",
-    function()
-        toggle_spell(false)
-    end,
-    { desc = "Disable spelling checker" }
-)
+vim.keymap.set("n", "<leader>sd", function()
+    toggle_spell(false)
+end, { desc = "Disable spelling checker" })
 
-vim.keymap.set(
-    "n",
-    "<leader>sc",
-    "z=",
-    { desc = "Correct word spelling" }
-)
+vim.keymap.set("n", "<leader>sc", "z=", { desc = "Correct word spelling" })
 
 vim.keymap.set(
     "n",

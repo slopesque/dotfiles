@@ -59,14 +59,11 @@ function fzf.run(opts)
     table.insert(cmd, fzf)
     cmd = vim.list_extend(cmd, args)
 
-    exec.display_interactive_window(
-        cmd,
-        {
-            callback = callback,
-            cwd = cwd,
-            read_stdout = true,
-        }
-    )
+    exec.display_interactive_window(cmd, {
+        callback = callback,
+        cwd = cwd,
+        read_stdout = true,
+    })
 end
 
 return fzf
