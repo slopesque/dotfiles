@@ -45,5 +45,10 @@ local function shutdown()
     end
 end
 
+local function move_to_window(window)
+    hl.dispatch(hl.dsp.focus({ window = window }))
+end
+
 hl.on("hyprland.start", startup)
 hl.on("hyprland.shutdown", shutdown)
+hl.on("window.urgent", move_to_window)
