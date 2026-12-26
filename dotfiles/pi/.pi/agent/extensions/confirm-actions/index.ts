@@ -58,14 +58,45 @@ import { notify } from "../notify.ts";
 
 interface DenyReason {
     title: string;
-    detai: string;
+    detail: string;
 }
 
 const ALLOW = "Autoriser";
 const ALLOW_ALL = "Accepter tout (jusqu'à la fin de cette réponse)";
 const DENY = "Refuser";
+const DENY_BASE_REASON =
+    "Action refusée par l'utilisateur : elle n'a pas été exécutée. " +
+    "Ne la retente pas et ne la contourne pas par un autre moyen.";
+const DENY_WITH_CONTEXT = "Refuser et expliquer";
+
+const MAX_COMMAND_LINES = 8;
 
 let allowAllState = false;
+
+function shortenCommand(command: string): string {
+    const lines = command.trim().split("\n");
+    if (lines.length <= MAX_COMMAND_LINES) return lines.join("\n");
+
+    const tailCount = 2;
+    const headCount = MAX_COMMAND_LINES - tailCount - 1;
+    const hiddenCount = lines.length - headCount - tailCount;
+
+    return [
+        ...lines.slice(0, headCount),
+        `⚠️ … ${hiddenCount} lignes masquées …`,
+        ...lines.slice(-tailCount),
+    ].join("\n");
+}
+
+function buildDenyReason(extra: string | undefined): string {
+    const cleanExtra = extra?.trim();
+
+    if (cleanExtra) {
+        return `${DENY_BASE_REASON}\nConsigne de l'utilisateur, à suivre pour la suite : ${cleanExtra}`;
+    }
+
+    return `${DENY_BASE_REASON}\nSi tu ne peux pas continuer sans elle, demande à l'utilisateur comment procéder.`;
+}
 
 function scanAction(
     event: ToolCallEvent,
@@ -95,10 +126,11 @@ function scanAction(
     if (isToolCallEventType("bash", event)) {
 		const command = event.input.command ?? "";
 		const reason = analyzeBashCommand(command);
+
 		if (reason)
             return {
                 title: "Autoriser l'exécution de cette commande ?",
-                detail: `Commande: ${command}\nRaison: ${reason}`,
+                detail: `Commande: ${shortenCommand(command)}\nRaison: ${reason}`,
             };
 	}
 
@@ -119,7 +151,7 @@ async function resetAllowAll(_event: AgentSettledEvent, _ctx: ExtensionContext):
 
 async function requestApproval(title: string, detail: string, ctx: ExtensionContext): Promise<string> {
     notify("Pi", `Approval required: ${title}`)
-	return await ctx.ui.select(`⚠️ ${title}\n\n${detail}`, [ALLOW, ALLOW_ALL, DENY]);
+	return await ctx.ui.select(`⚠️ ${title}\n\n${detail}`, [ALLOW, ALLOW_ALL, DENY, DENY_WITH_CONTEXT]);
 }
 
 async function handleToolCall(
@@ -152,7 +184,11 @@ async function handleToolCall(
 
 	if (choice === ALLOW) return undefined;
 
-	return { block: true, reason: "Action refusée par l'utilisateur" };
+    const denyContext = choice === DENY_WITH_CONTEXT
+        ? await ctx.ui.input("Que doit faire Pi à la place ?")
+        : "";
+
+	return { block: true, reason: buildDenyReason(denyContext) };
 }
 
 export default function confirmActionsExtension(pi: ExtensionAPI) {
