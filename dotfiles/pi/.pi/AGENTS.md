@@ -43,6 +43,7 @@ configuration de Pi.
     └── extensions/            # Extensions chargées automatiquement
         ├── README.md          # Doc pour l'humain (ignorée par Pi)
         ├── confirm-actions.ts # Demandes de confirmation (permission gate)
+        ├── subagent/          # Outil subagent (profils dans agents/*.md)
         └── web-search.ts      # Outils web_search et web_fetch
 ```
 
@@ -64,6 +65,12 @@ lancer `/reload` dans une session ou redémarrer Pi.
   par `bash`.
 - Tout nouvel outil qui touche au disque, au réseau avec effets de bord, ou à
   des secrets doit passer par le gate de `confirm-actions.ts`.
+- **Exception voulue par l'utilisateur** : `confirm-actions` n'est pas chargé
+  dans les sous-agents (`extensions/subagent/`). Leurs barrières sont la liste
+  d'outils du profil, `ALLOWED_MODELS` (liste gérée par l'utilisateur) et la confirmation
+  au lancement des profils qui écrivent et de TOUS les agents fournis par un
+  projet (`.pi/agents/`, `.agents/agents/`). Ne pas les affaiblir, et ne pas donner
+  à un profil sans confirmation à la fois l'accès aux fichiers et au Web.
 - **Ne jamais lire, afficher ni versionner** `agent/auth.json`, des fichiers
   `.env`, des clés ou des jetons. Vérifier `git status` avant de proposer un
   commit.
@@ -107,4 +114,4 @@ Voir `feedbacks.md` pour les retours de l'utilisateur. À ce jour :
   fin de la réponse en cours (remis à zéro sur l'événement `agent_settled`).
 - Aperçu `diff` plus riche pour l'outil `edit`.
 - Un skill expliquant quand utiliser `web_search` / `web_fetch`.
-- Éventuellement des sous-agents pour les tâches de recherche.
+- Fait : sous-agents `scout`, `researcher` et `worker` (outil `subagent`).

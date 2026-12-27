@@ -48,6 +48,32 @@ cours** de l'agent, puis les demandes reprennent) et **Refuser**.
 En mode non interactif (pas d'interface), l'action est **bloquée par défaut**
 (« fail closed ») pour rester sûr.
 
+### 3. `subagent/` — Sous-agents
+
+Ajoute l'outil `subagent({ agent, task })`, qui confie une tâche à un agent
+spécialisé, lancé dans un processus `pi` séparé. Seule sa réponse finale revient.
+
+| Profil       | Outils                                         | Modèle             |
+|--------------|------------------------------------------------|--------------------|
+| `scout`      | `read`, `grep`, `find`, `ls`                   | `anthropic/haiku`  |
+| `researcher` | `web_search`, `web_fetch`                      | `anthropic/sonnet` |
+| `worker`     | ceux de `scout` + `edit`, `write`, `safe_bash` | `anthropic/sonnet` |
+
+- **Ajouter un profil** : créer un fichier dans `subagent/agents/*.md`.
+- **Ajouter un profil à un seul projet** : même format, dans `.pi/agents/*.md` ou
+  `.agents/agents/*.md` du dossier où Pi est lancé, puis `/reload`. Ces agents
+  demandent une confirmation à **chaque** lancement (un dépôt cloné peut en
+  contenir) et ne peuvent pas remplacer un agent existant du même nom.
+- **Changer de modèle** : modifier `model:` dans le profil. Seuls les modèles de
+  `ALLOWED_MODELS` (`subagent/index.ts`) sont acceptés ;
+  `llama-cpp/*` y autorise tout un fournisseur. Sans numéro de version,
+  Pi prend le plus récent de la classe. Pour un modèle local :
+  `llama-cpp/gemma-4-e4b` (serveur démarré ; un seul sous-agent local à la fois).
+- **Sécurité** : `confirm-actions` n'est **pas** actif dans les sous-agents.
+  `worker` demande une confirmation unique à son lancement, puis agit librement.
+  `scout` peut lire tout fichier accessible à ton compte, secrets compris.
+  `safe_bash` évite des accidents, mais n'est pas un bac à sable.
+
 ## Comment ça marche (pour apprendre)
 
 Une extension exporte une fonction `default` recevant l'API `pi` :
